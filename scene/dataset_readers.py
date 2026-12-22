@@ -101,12 +101,13 @@ def readCamerasFromTransforms(path, transformsfile, white_background, extension=
     postfix_dict = {"deepspeech": "", "esperanto": "_eo", "hubert": "_hu"}
     
     N_views = N_views if "train" in transformsfile and audio_file=='' else -1
+    view_stop = None if N_views == -1 else N_views
 
     with open(os.path.join(path, transformsfile)) as json_file:
         contents = json.load(json_file)
         focal_len = contents["focal_len"]
 
-        frames = contents["frames"][:N_views]            
+        frames = contents["frames"][:view_stop]            
         
         if audio_extractor == "ave":
             from torch.utils.data import DataLoader
@@ -158,7 +159,7 @@ def readCamerasFromTransforms(path, transformsfile, white_background, extension=
         au_info=pd.read_csv(os.path.join(path, 'au.csv'))
         au_blink = au_info[' AU45_r'].values
         au25 = au_info[' AU25_r'].values
-        au25 = np.clip(au25[:N_views], 0, np.percentile(au25[:N_views], 95))
+        au25 = np.clip(au25[:view_stop], 0, np.percentile(au25[:view_stop], 95))
 
         au25_25, au25_50, au25_75, au25_100 = np.percentile(au25, 25), np.percentile(au25, 50), np.percentile(au25, 75), au25.max()
 
